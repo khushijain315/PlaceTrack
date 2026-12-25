@@ -356,6 +356,7 @@ displayApplications();
 displaySkills();
 updateDashboard();
 showSection("dashboard");
+updateReadiness();
 // GitHub API Integration
 document.getElementById("githubForm").addEventListener("submit", async function(e) {
     e.preventDefault();
@@ -418,3 +419,149 @@ card.append(
         result.textContent = error.message;
     }
 });
+// Update Placement Readiness
+
+function updateReadiness() {
+
+    const totalTasks = tasks.length;
+
+    const completedTasks =
+        tasks.filter(task => task.completed).length;
+
+    const totalDSA = dsa.length;
+    const totalSkills = skills.length;
+
+    // Basic preparation score
+    let taskScore = totalTasks > 0
+        ? (completedTasks / totalTasks) * 40
+        : 0;
+
+    let dsaScore = Math.min(totalDSA / 50, 1) * 30;
+
+    let skillScore = Math.min(totalSkills / 10, 1) * 30;
+
+    let readiness = Math.round(
+        taskScore + dsaScore + skillScore
+    );
+
+    document.getElementById("readinessProgress")
+        .style.width = readiness + "%";
+
+    document.getElementById("readinessText")
+        .textContent = readiness + "%";
+}
+// Load Student Profile
+
+let studentProfile = JSON.parse(
+    localStorage.getItem("studentProfile")
+) || {
+    name: "Student Name",
+    email: "",
+    college: "College Name",
+    degree: "B.Tech",
+    department: "Computer Science Engineering",
+    year: "2027"
+};
+
+
+// Display Student Profile
+
+function displayProfile() {
+
+    document.getElementById("studentName").textContent =
+        studentProfile.name;
+
+    document.getElementById("studentDepartment").textContent =
+        studentProfile.degree + " | " +
+        studentProfile.department;
+
+    document.getElementById("studentCollege").textContent =
+        studentProfile.college;
+
+    document.getElementById("studentYear").textContent =
+        "Graduation Year: " + studentProfile.year;
+
+    document.getElementById("profileAvatar").textContent =
+        studentProfile.name.charAt(0).toUpperCase();
+
+}
+
+
+// Open Edit Profile
+
+document.getElementById("editProfileBtn")
+.addEventListener("click", function() {
+
+    document.getElementById("profileFormPanel").hidden = false;
+
+    document.getElementById("profileName").value =
+        studentProfile.name;
+
+    document.getElementById("profileEmail").value =
+        studentProfile.email;
+
+    document.getElementById("profileCollege").value =
+        studentProfile.college;
+
+    document.getElementById("profileDegree").value =
+        studentProfile.degree;
+
+    document.getElementById("profileDepartment").value =
+        studentProfile.department;
+
+    document.getElementById("profileYear").value =
+        studentProfile.year;
+
+});
+
+
+// Save Updated Profile
+
+document.getElementById("profileForm")
+.addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    studentProfile = {
+
+        name: document.getElementById("profileName").value.trim(),
+
+        email: document.getElementById("profileEmail").value.trim(),
+
+        college: document.getElementById("profileCollege").value.trim(),
+
+        degree: document.getElementById("profileDegree").value.trim(),
+
+        department: document.getElementById("profileDepartment").value,
+
+        year: document.getElementById("profileYear").value
+
+    };
+
+    localStorage.setItem(
+        "studentProfile",
+        JSON.stringify(studentProfile)
+    );
+
+    displayProfile();
+
+    document.getElementById("profileFormPanel").hidden = true;
+
+    alert("Profile updated successfully!");
+
+});
+
+
+// Cancel Editing
+
+document.getElementById("cancelProfileBtn")
+.addEventListener("click", function() {
+
+    document.getElementById("profileFormPanel").hidden = true;
+
+});
+
+
+// Initialize Profile
+
+displayProfile();
